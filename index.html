@@ -232,6 +232,26 @@ body { background: var(--bg); color: var(--text); font-family: var(--font); min-
 
 .field-input::placeholder { color: var(--muted); }
 
+/* ─── Formulario seguro: ojito, errores por campo y avisos ─── */
+.pass-wrap { position: relative; }
+.pass-wrap .field-input { padding-right: 46px; }
+.pass-toggle {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+  background: none; border: none; border-radius: 8px; color: var(--muted); cursor: pointer;
+}
+.pass-toggle:hover { color: var(--primary); background: var(--primary-dim); }
+.pass-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.pass-toggle svg { width: 18px; height: 18px; }
+.pass-toggle .icon-hide { display: none; }
+.pass-toggle.showing .icon-show { display: none; }
+.pass-toggle.showing .icon-hide { display: block; }
+.field-input.invalid { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(214,69,69,0.12); }
+.field-hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+.field-hint.ok { color: #2e8b57; }
+.field-hint.warn { color: var(--danger); }
+.field-hint[hidden] { display: none; }
+
 .btn-login {
   width: 100%;
   padding: 12px;
@@ -674,12 +694,16 @@ body { background: var(--bg); color: var(--text); font-family: var(--font); min-
 
         <div class="field-group">
           <label class="field-label">Correo electrónico</label>
-          <input type="email" id="loginEmail" class="field-input" placeholder="doctor@clinica.com">
+          <input type="email" id="loginEmail" class="field-input" placeholder="doctor@clinica.com" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false">
         </div>
 
         <div class="field-group">
           <label class="field-label">Contraseña</label>
-          <input type="password" id="loginPassword" class="field-input" placeholder="••••••••" onkeydown="if(event.key==='Enter') doLogin()">
+          <div class="pass-wrap">
+            <input type="password" id="loginPassword" class="field-input" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin(); checkCaps(event,'loginCaps')" onkeyup="checkCaps(event,'loginCaps')" onblur="document.getElementById('loginCaps').hidden=true">
+            <button type="button" class="pass-toggle" onclick="togglePass('loginPassword', this)" onmousedown="event.preventDefault()" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña"><svg class="icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+          </div>
+          <div class="field-hint warn" id="loginCaps" hidden>⇪ Bloq Mayús está activado.</div>
         </div>
 
         <button class="btn-login" id="btnLogin" onclick="doLogin()">Iniciar sesión</button>
@@ -699,17 +723,22 @@ body { background: var(--bg); color: var(--text); font-family: var(--font); min-
 
         <div class="field-group">
           <label class="field-label">Nombre completo</label>
-          <input type="text" id="regName" class="field-input" placeholder="Dr. María López">
+          <input type="text" id="regName" class="field-input" placeholder="Dr. María López" autocomplete="name">
         </div>
 
         <div class="field-group">
           <label class="field-label">Correo electrónico</label>
-          <input type="email" id="regEmail" class="field-input" placeholder="doctor@clinica.com">
+          <input type="email" id="regEmail" class="field-input" placeholder="doctor@clinica.com" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false">
         </div>
 
         <div class="field-group">
           <label class="field-label">Contraseña</label>
-          <input type="password" id="regPassword" class="field-input" placeholder="Mínimo 6 caracteres" onkeydown="if(event.key==='Enter') doRegister()">
+          <div class="pass-wrap">
+            <input type="password" id="regPassword" class="field-input" placeholder="Mínimo 8 caracteres" autocomplete="new-password" oninput="checkPassRules()" onkeydown="if(event.key==='Enter') doRegister(); checkCaps(event,'regCaps')" onkeyup="checkCaps(event,'regCaps')" onblur="document.getElementById('regCaps').hidden=true">
+            <button type="button" class="pass-toggle" onclick="togglePass('regPassword', this)" onmousedown="event.preventDefault()" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña"><svg class="icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+          </div>
+          <div class="field-hint warn" id="regCaps" hidden>⇪ Bloq Mayús está activado.</div>
+          <div class="field-hint" id="regPassHint">Mínimo 8 caracteres, con letras y números.</div>
         </div>
 
         <button class="btn-login" id="btnRegister" onclick="doRegister()">Crear cuenta</button>
@@ -1012,6 +1041,86 @@ let diagnoses = [];
 let selectedId = null;
 let currentImageUrl = null;
 
+// ─── Ayudas de seguridad del formulario ──────────────────────────
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const DOMINIOS_MAL_ESCRITOS = {
+  'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com',
+  'gamil.com': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com',
+  'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotnail.com': 'hotmail.com',
+  'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com',
+  'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com'
+};
+
+function sugerirCorreo(email) {
+  const partes = email.split('@');
+  const corregido = DOMINIOS_MAL_ESCRITOS[(partes[1] || '').toLowerCase()];
+  return corregido ? partes[0] + '@' + corregido : null;
+}
+
+function markInvalid(...ids) {
+  ids.forEach(id => document.getElementById(id).classList.add('invalid'));
+  document.getElementById(ids[0]).focus();
+}
+
+function clearInvalid() {
+  document.querySelectorAll('.field-input.invalid').forEach(el => el.classList.remove('invalid'));
+}
+
+function togglePass(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const mostrar = input.type === 'password';
+  input.type = mostrar ? 'text' : 'password';
+  btn.classList.toggle('showing', mostrar);
+  btn.setAttribute('aria-pressed', String(mostrar));
+  btn.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+  btn.title = mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña';
+}
+
+function checkCaps(e, hintId) {
+  const hint = document.getElementById(hintId);
+  if (hint && e.getModifierState) hint.hidden = !e.getModifierState('CapsLock');
+}
+
+function reglasPassword(p) {
+  return { largo: p.length >= 8, letra: /\p{L}/u.test(p), numero: /\d/.test(p) };
+}
+
+function checkPassRules() {
+  const p = document.getElementById('regPassword').value;
+  const hint = document.getElementById('regPassHint');
+  const r = reglasPassword(p);
+  const ok = r.largo && r.letra && r.numero;
+  const faltan = [];
+  if (!r.largo) faltan.push('al menos 8 caracteres');
+  if (!r.letra) faltan.push('una letra');
+  if (!r.numero) faltan.push('un número');
+  hint.classList.toggle('ok', ok);
+  hint.textContent = ok ? '✓ Contraseña válida.'
+    : (p ? 'Falta: ' + faltan.join(', ') + '.' : 'Mínimo 8 caracteres, con letras y números.');
+}
+
+// Limpia la contraseña escrita y vuelve a ocultarla (al entrar y al cerrar sesión)
+function resetAuthFields() {
+  ['loginPassword', 'regPassword'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.type = 'password'; }
+  });
+  document.querySelectorAll('.pass-toggle').forEach(b => {
+    b.classList.remove('showing');
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', 'Mostrar contraseña');
+    b.title = 'Mostrar contraseña';
+  });
+  ['loginCaps', 'regCaps'].forEach(id => { const h = document.getElementById(id); if (h) h.hidden = true; });
+  clearInvalid();
+  checkPassRules();
+}
+
+// Al escribir en un campo marcado en rojo, se quita la marca
+document.addEventListener('input', e => {
+  if (e.target.classList && e.target.classList.contains('invalid')) e.target.classList.remove('invalid');
+});
+
 function switchTab(tab) {
   document.getElementById('formLogin').style.display = tab === 'login' ? '' : 'none';
   document.getElementById('formRegister').style.display = tab === 'register' ? '' : 'none';
@@ -1024,18 +1133,19 @@ function switchTab(tab) {
 function showAuthError(msg) {
   const el = document.getElementById('authError');
   el.textContent = msg;
-  el.style.display = '';
+  el.style.display = 'block';
   document.getElementById('authSuccess').style.display = 'none';
 }
 
 function showAuthSuccess(msg) {
   const el = document.getElementById('authSuccess');
   el.textContent = msg;
-  el.style.display = '';
+  el.style.display = 'block';
   document.getElementById('authError').style.display = 'none';
 }
 
 function hideAuthMsg() {
+  clearInvalid();
   document.getElementById('authError').style.display = 'none';
   document.getElementById('authSuccess').style.display = 'none';
 }
@@ -1049,10 +1159,15 @@ async function doLogin() {
       return;
     }
   }
-  const email = document.getElementById('loginEmail').value.trim();
+  hideAuthMsg();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
   const pass = document.getElementById('loginPassword').value;
-  if (!email || !pass) { showAuthError('Por favor completa el correo y la contraseña.'); return; }
-  if (!email.includes('@')) { showAuthError('Ingresa un correo electrónico válido.'); return; }
+  if (!email && !pass) { showAuthError('Ingresa tu correo y tu contraseña.'); markInvalid('loginEmail', 'loginPassword'); return; }
+  if (!email) { showAuthError('Falta el correo electrónico.'); markInvalid('loginEmail'); return; }
+  if (!EMAIL_REGEX.test(email)) { showAuthError('El correo no tiene un formato válido. Ejemplo: doctor@clinica.com'); markInvalid('loginEmail'); return; }
+  const sugerido = sugerirCorreo(email);
+  if (sugerido) { showAuthError('¿Quisiste escribir ' + sugerido + '? Revisa el correo.'); markInvalid('loginEmail'); return; }
+  if (!pass) { showAuthError('Falta la contraseña.'); markInvalid('loginPassword'); return; }
 
   const btn = document.getElementById('btnLogin');
   btn.disabled = true; btn.textContent = 'Ingresando...';
@@ -1063,11 +1178,14 @@ async function doLogin() {
   if (error) {
     const msg = error.message;
     if (msg.includes('Invalid login credentials') || msg.includes('invalid_credentials')) {
-      showAuthError('Correo o contraseña incorrectos. Verifica tus datos.');
+      showAuthError('El correo o la contraseña no son correctos. Revisa que el correo esté bien escrito y que Bloq Mayús esté apagado. Si te registraste con Google, usa el botón «Continuar con Google».');
+      markInvalid('loginEmail', 'loginPassword');
     } else if (msg.includes('Email not confirmed')) {
       showAuthError('Debes confirmar tu correo antes de iniciar sesión. Revisa tu bandeja de entrada.');
-    } else if (msg.includes('Too many requests')) {
+    } else if (msg.includes('Too many requests') || msg.includes('rate limit')) {
       showAuthError('Demasiados intentos. Espera unos minutos e intenta de nuevo.');
+    } else if (/fetch|network/i.test(msg)) {
+      showAuthError('No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.');
     } else {
       showAuthError('Error al iniciar sesión: ' + msg);
     }
@@ -1085,11 +1203,21 @@ async function doRegister() {
       return;
     }
   }
+  hideAuthMsg();
   const name = document.getElementById('regName').value.trim();
-  const email = document.getElementById('regEmail').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
   const pass = document.getElementById('regPassword').value;
-  if (!name || !email || !pass) { showAuthError('Completa todos los campos.'); return; }
-  if (pass.length < 6) { showAuthError('La contraseña debe tener al menos 6 caracteres.'); return; }
+  if (!name) { showAuthError('Falta tu nombre completo.'); markInvalid('regName'); return; }
+  if (!email) { showAuthError('Falta el correo electrónico.'); markInvalid('regEmail'); return; }
+  if (!EMAIL_REGEX.test(email)) { showAuthError('El correo no tiene un formato válido. Ejemplo: doctor@clinica.com'); markInvalid('regEmail'); return; }
+  const sugerido = sugerirCorreo(email);
+  if (sugerido) { showAuthError('¿Quisiste escribir ' + sugerido + '? Revisa el correo antes de crear la cuenta.'); markInvalid('regEmail'); return; }
+  if (!pass) { showAuthError('Falta la contraseña.'); markInvalid('regPassword'); return; }
+  const reglas = reglasPassword(pass);
+  if (!reglas.largo || !reglas.letra || !reglas.numero) {
+    showAuthError('La contraseña debe tener al menos 8 caracteres e incluir letras y números.');
+    markInvalid('regPassword'); return;
+  }
 
   const btn = document.getElementById('btnRegister');
   btn.disabled = true; btn.textContent = 'Creando cuenta...';
@@ -1101,10 +1229,15 @@ async function doRegister() {
     const msg = error.message;
     if (msg.includes('already registered') || msg.includes('User already registered')) {
       showAuthError('Este correo ya está registrado. Intenta iniciar sesión.');
+      markInvalid('regEmail');
     } else if (msg.includes('weak_password') || msg.includes('Password should be')) {
-      showAuthError('La contraseña es muy débil. Usa al menos 6 caracteres con letras y números.');
+      showAuthError('La contraseña es muy débil. Usa al menos 8 caracteres con letras y números.');
+      markInvalid('regPassword');
     } else if (msg.includes('invalid email') || msg.includes('valid email')) {
       showAuthError('El formato del correo no es válido.');
+      markInvalid('regEmail');
+    } else if (/fetch|network/i.test(msg)) {
+      showAuthError('No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.');
     } else {
       showAuthError('Error al crear cuenta: ' + msg);
     }
@@ -1113,6 +1246,7 @@ async function doRegister() {
 
   if (data.user && data.user.identities && data.user.identities.length === 0) {
     showAuthError('Este correo ya está registrado. Inicia sesión.');
+    markInvalid('regEmail');
     return;
   }
 
@@ -1140,9 +1274,11 @@ async function doLogout() {
   currentImageUrl = null;
   document.getElementById('appScreen').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'grid';
+  resetAuthFields();
 }
 
 function enterApp(user) {
+  resetAuthFields();
   currentUser = user;
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appScreen').style.display = 'block';
